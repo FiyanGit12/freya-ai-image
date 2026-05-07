@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/* ─── Persona 5 Design Tokens ──────────────────────────── */
+@theme {
+  --font-impact: "Impact", "Arial Black", sans-serif;
+  --font-jp: "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+
+  --color-p5-red:    #e8000d;
+  --color-p5-red2:   #ff1a24;
+  --color-p5-bg:     #111111;
+  --color-p5-card:   #141414;
+  --color-p5-border: #2a2a2a;
+  --color-p5-muted:  #666666;
+  --color-p5-dim:    #444444;
+  --color-p5-sub:    #999999;
+}
+
+/* ─── Base ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #111111;
+  color: #ffffff;
+  font-family: "Impact", "Arial Black", sans-serif;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Scanlines overlay ─────────────────────────────────── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.06) 2px,
+    rgba(0, 0, 0, 0.06) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── Persona 5 Keyframes ───────────────────────────────── */
+@keyframes arsene {
+  0%,100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-18px) rotate(0.5deg); }
+}
+@keyframes char {
+  0%,100% { transform: translateX(0) rotate(1deg); }
+  50%      { transform: translateX(8px) rotate(-0.5deg); }
+}
+@keyframes hero {
+  from { opacity: 0; transform: scale(0.92) skewX(-4deg); }
+  to   { opacity: 1; transform: scale(1) skewX(0); }
+}
+@keyframes card {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes maskSpin {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+@keyframes ringCW {
+  to { transform: rotate(360deg); }
+}
+@keyframes ringCCW {
+  to { transform: rotate(-360deg); }
+}
+@keyframes hatWiggle {
+  0%,100% { transform: rotate(-4deg); }
+  50%     { transform: rotate(4deg); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes p5scan {
+  0%   { left: -40%; }
+  100% { left: 110%; }
+}
+@keyframes p5blink {
+  0%,100% { opacity: 1; }
+  50%     { opacity: 0.2; }
+}
+@keyframes p5bar {
+  0%   { width: 0%; }
+  60%  { width: 85%; }
+  80%  { width: 90%; }
+  100% { width: 100%; }
+}
+@keyframes pulse-red {
+  0%,100% { opacity: 1; box-shadow: 0 0 6px #e8000d; }
+  50%     { opacity: 0.6; box-shadow: 0 0 14px #ff1a24; }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── Animation Utility Classes ────────────────────────── */
+.animate-arsene    { animation: arsene 6s ease-in-out infinite; }
+.animate-char      { animation: char 8s ease-in-out infinite; }
+.animate-hero      { animation: hero 0.7s cubic-bezier(0.23,1,0.32,1) both; }
+.animate-card      { animation: card 0.7s cubic-bezier(0.23,1,0.32,1) 0.15s both; }
+.animate-maskSpin  { animation: maskSpin 3s linear infinite; }
+.animate-ringCW    { animation: ringCW 8s linear infinite; }
+.animate-ringCCW   { animation: ringCCW 5s linear infinite; }
+.animate-hatWiggle { animation: hatWiggle 4s ease-in-out infinite; }
+.animate-fadeUp    { animation: fadeUp 0.4s ease both; }
+.animate-pulse-red { animation: pulse-red 2s ease-in-out infinite; }
+.animate-slideIn   { animation: slideIn 0.35s ease both; }
+.animate-spin      { animation: maskSpin 1s linear infinite; }
+
+/* ─── Clip-path Helpers ─────────────────────────────────── */
+.clip-slant    { clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); }
+.clip-slant-sm { clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%); }
+.clip-slant-left { clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.clip-corner-br {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+
+/* ─── P5 Badge ──────────────────────────────────────────── */
+.p5-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background: rgba(232,0,13,0.10);
+  border: 1px solid rgba(232,0,13,0.35);
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+
+/* ─── P5 Divider ────────────────────────────────────────── */
+.p5-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.p5-divider::before,
+.p5-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #2a2a2a;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #0d0d0d; }
+::-webkit-scrollbar-thumb { background: #e8000d; }

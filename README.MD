@@ -1,43 +1,50 @@
 # Freya AI Image
 
-An AI-powered image processing platform built with modern fullstack and cloud-native architecture.
+Platform pemrosesan gambar berbasis AI yang dibangun dengan arsitektur fullstack modern dan cloud-native.
 
-Freya AI Image is a web-based image enhancement platform that allows users to upload images and apply real-time image processing effects such as sharpening, grayscale, black & white conversion, and image enhancement.
+Freya AI Image adalah platform peningkatan gambar berbasis web yang memungkinkan pengguna mengunggah gambar dan menerapkan berbagai efek pemrosesan secara langsung, seperti penajaman, grayscale, konversi hitam-putih, peningkatan kualitas, dan berbagai filter lainnya.
 
-This project was built not only as an image processing application, but also as an end-to-end engineering project that demonstrates frontend development, backend API architecture, containerization, reverse proxy configuration, orchestration, and cloud deployment.
+Proyek ini dibangun tidak hanya sebagai aplikasi pemrosesan gambar, tetapi juga sebagai proyek rekayasa end-to-end yang mendemonstrasikan pengembangan frontend, arsitektur backend API, containerisasi, konfigurasi reverse proxy, orkestrasi, dan deployment cloud.
 
 ---
 
-## Features
+## Fitur
 
-- Image upload and processing
-- Real-time image preview
-- Multiple image filters:
-  - Sharpen
-  - Grayscale
-  - Black & White
-  - Image enhancement
-- Responsive user interface
-- REST API architecture
-- Docker containerization
-- Nginx reverse proxy
-- Kubernetes deployment
-- Public access via Cloudflare Tunnel
+- Upload dan pemrosesan gambar
+- Pratinjau gambar secara langsung
+- 10 mode filter gambar:
+  - Sharpen – Mempertajam detail gambar
+  - Denoise – Mengurangi noise pada gambar
+  - Upscale – Memperbesar resolusi 2x
+  - Vivid – Meningkatkan saturasi dan kecerahan
+  - B&W – Konversi hitam-putih berkualitas tinggi
+  - Warm – Efek hangat kemerahan
+  - Cool – Efek dingin kebiruan
+  - Vintage – Efek foto klasik/sepia
+  - Fade – Efek matte dengan warna pudar
+  - Drama – Kontras tinggi, warna dramatis
+- Antarmuka pengguna yang responsif
+- Arsitektur REST API
+- Containerisasi Docker
+- Reverse proxy Nginx
+- Deployment Kubernetes
+- Akses publik via Cloudflare Tunnel
 
 ---
 
 ## Tech Stack
 
 ### Frontend
-- Svelte
-- JavaScript
+- Svelte 5
+- Vite
+- TailwindCSS 4
 
 ### Backend
-- Node.js
+- Node.js 20
 - Express.js
-- Sharp
+- Sharp (libvips)
 
-### DevOps & Infrastructure
+### DevOps & Infrastruktur
 - Docker
 - Nginx
 - Kubernetes
@@ -46,31 +53,41 @@ This project was built not only as an image processing application, but also as 
 
 ---
 
-## Project Architecture
+## Arsitektur Proyek
 
 ```txt
-User
- ↓
-Frontend (Svelte)
- ↓
-Nginx Reverse Proxy
- ↓
-Backend API (Express)
- ↓
+Pengguna
+   ↓
+Frontend (Svelte + Nginx)
+   ↓
+Kubernetes Ingress / Reverse Proxy
+   ↓
+Backend API (Express.js)
+   ↓
 Sharp Image Processing Engine
- ↓
-Processed Image Output
+   ↓
+Output Gambar Hasil Pemrosesan
 ```
 
-Deployment flow:
+Alur deployment:
 
 ```txt
-Docker → Kubernetes → Minikube → Cloudflare Tunnel
+Docker Build → Kubernetes (Minikube) → Cloudflare Tunnel → Publik
+```
+
+Arsitektur 2 Service di Kubernetes:
+
+```txt
+Kubernetes Ingress
+   |
+   |-- /api/*  --> backend-service (Node.js, Port 4000)
+   |
+   \-- /       --> frontend-service (Nginx + Svelte, Port 80)
 ```
 
 ---
 
-## Installation
+## Instalasi
 
 ### Clone Repository
 
@@ -81,76 +98,129 @@ cd freya-ai-image
 
 ---
 
-## Local Development
+## Development Lokal
 
 ### Frontend
 
 ```bash
-cd fe
+cd frontend
 npm install
 npm run dev
 ```
-
----
 
 ### Backend
 
 ```bash
-cd be
+cd backend
 npm install
 npm run dev
 ```
 
 ---
 
-## Run with Docker
+## Jalankan dengan Docker Compose
 
 ```bash
-docker-compose up --build
+docker compose up --build
+```
+
+Akses aplikasi di: `http://localhost`
+Akses API di: `http://localhost:4000/api/health`
+
+---
+
+## Deployment Kubernetes dengan Minikube
+
+### Di Linux / Kali Linux
+
+**1. Mulai Minikube**
+```bash
+minikube start --driver=docker
+minikube addons enable ingress
+```
+
+**2. Build image ke dalam Minikube**
+```bash
+eval $(minikube docker-env)
+docker build -t freya-backend:latest ./backend
+docker build -t freya-frontend:latest ./frontend
+```
+
+**3. Deploy ke Kubernetes**
+```bash
+kubectl apply -f k8s/manifests.yaml
+kubectl get pods --watch
+```
+
+**4. Akses aplikasi**
+```bash
+minikube service frontend-service
 ```
 
 ---
 
-## Kubernetes Deployment
+### Di Windows (PowerShell)
 
-Start Minikube:
-
-```bash
-minikube start
+**1. Mulai Minikube**
+```powershell
+minikube start --driver=docker
+minikube addons enable ingress
 ```
 
-Deploy services:
-
-```bash
-kubectl apply -f k8s/
+**2. Build image ke dalam Minikube**
+```powershell
+minikube docker-env --shell powershell | Invoke-Expression
+docker build -t freya-backend:latest ./backend
+docker build -t freya-frontend:latest ./frontend
 ```
 
-Check running services:
+**3. Deploy ke Kubernetes**
+```powershell
+kubectl apply -f k8s/manifests.yaml
+kubectl get pods --watch
+```
+
+**4. Akses aplikasi**
+```powershell
+minikube service frontend-service
+```
+
+---
+
+## Cek Status Layanan
 
 ```bash
+# Cek semua pod berjalan
 kubectl get pods
+
+# Cek semua service
 kubectl get svc
+
+# Cek ingress
+kubectl get ingress
+
+# Cek health backend
+curl http://$(minikube ip):4000/api/health
 ```
 
 ---
 
-## Public Access
+## Akses Publik
 
-This project is publicly exposed using Cloudflare Tunnel.
+Proyek ini dapat diakses secara publik menggunakan Cloudflare Tunnel.
 
-Benefits:
-
-- Secure HTTPS access
-- No port forwarding required
-- Easy public sharing
+Keunggulan:
+- Akses HTTPS yang aman
+- Tidak perlu port forwarding
+- Mudah dibagikan secara publik
 
 ---
 
-## Future Improvements
+## Rencana Pengembangan
 
-- User authentication
-- Image history
-- Cloud storage
-- Batch image processing
-- AI upscaling
-- CI/CD pipeline
+- Autentikasi pengguna
+- Riwayat pemrosesan gambar
+- Penyimpanan cloud (S3/R2)
+- Pemrosesan gambar secara batch
+- AI upscaling resolusi tinggi
+- CI/CD pipeline otomatis
